@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>月報の材料を、毎日自動で貯める｜セットアップ資料</title>
+<meta name="description" content="RMC全体授業「改めて、分析について学んでみよう」リアルタイム参加者限定資料。ミューズAIに毎日の数字を蓄積させるセットアップ手順とコピペ用プロンプト集。" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --salmon:#F2A582;
+    --salmon-deep:#C85A36;
+    --salmon-dark:#A84A2B;
+    --peach:#FDF1EA;
+    --peach-2:#FBE3D5;
+    --ink:#3D2C29;
+    --ink-soft:#6E5750;
+    --line:#F3D9CB;
+    --white:#fff;
+    --radius:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--white);
+    color:var(--ink);
+    font-family:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+    line-height:1.85;
+    font-size:16px;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  ::selection{background:var(--peach-2)}
+  a{color:var(--salmon-dark)}
+  button,input{font:inherit}
+  button{min-height:44px;cursor:pointer}
+  :focus-visible{outline:3px solid var(--salmon-deep);outline-offset:2px;border-radius:8px}
+
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px}
+
+  /* ---------- sticky nav ---------- */
+  .nav{
+    position:sticky;top:0;z-index:20;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:880px;margin:0 auto;padding:8px 12px;
+    display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;
+  }
+  .nav-inner::-webkit-scrollbar{display:none}
+  .nav a{
+    flex:0 0 auto;text-decoration:none;color:var(--ink-soft);
+    font-size:13.5px;font-weight:700;
+    padding:9px 13px;border-radius:999px;min-height:40px;
+    display:inline-flex;align-items:center;
+  }
+  .nav a:hover{background:var(--peach);color:var(--salmon-dark)}
+  .nav a.cta{background:var(--salmon-deep);color:#fff}
+  .nav a.cta:hover{background:var(--salmon-dark);color:#fff}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;overflow:hidden;
+    background:
+      radial-gradient(circle at 88% -10%, var(--peach-2) 0 180px, transparent 181px),
+      radial-gradient(circle at -8% 108%, var(--peach) 0 200px, transparent 201px),
+      var(--white);
+    padding:52px 0 44px;
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--ink);color:#fff;
+    font-size:12.5px;font-weight:700;letter-spacing:.04em;
+    padding:7px 14px;border-radius:999px;
+  }
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--salmon);flex:0 0 auto}
+  .hero h1{
+    margin:22px 0 0;
+    font-size:clamp(30px,7.2vw,52px);
+    line-height:1.35;font-weight:900;letter-spacing:.01em;
+  }
+  .hero h1 .hl{
+    background:linear-gradient(transparent 62%, var(--peach-2) 62%);
+    padding:0 2px;
+  }
+  .hero .lead{margin:20px 0 0;font-size:16.5px;color:var(--ink-soft);max-width:620px}
+  .hero .lead strong{color:var(--ink)}
+  .hero-meta{margin:14px 0 0;font-size:13.5px;color:var(--ink-soft)}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    text-decoration:none;font-weight:700;font-size:15.5px;
+    padding:13px 24px;border-radius:999px;min-height:50px;
+    border:2px solid var(--salmon-deep);
+    transition:background .15s ease,transform .15s ease;
+  }
+  .btn-primary{background:var(--salmon-deep);color:#fff}
+  .btn-primary:hover{background:var(--salmon-dark)}
+  .btn-ghost{background:#fff;color:var(--salmon-dark)}
+  .btn-ghost:hover{background:var(--peach)}
+
+  /* sheet mock */
+  .sheet-mock{
+    margin-top:38px;background:#fff;border:1.5px solid var(--line);
+    border-radius:var(--radius);overflow:hidden;
+    box-shadow:0 18px 40px rgba(200,90,54,.10);
+    max-width:640px;
+  }
+  .sheet-head{
+    display:flex;align-items:center;gap:10px;
+    background:var(--peach);padding:10px 16px;
+    font-size:13px;font-weight:700;color:var(--salmon-dark);
+    border-bottom:1px solid var(--line);
+  }
+  .sheet-head .tabs{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+  .sheet-head .tab{
+    background:#fff;border:1px solid var(--line);border-radius:8px 8px 0 0;
+    padding:2px 10px;font-size:12px;color:var(--ink-soft);font-weight:500;
+  }
+  .sheet-head .tab.on{background:var(--salmon);border-color:var(--salmon);color:#fff;font-weight:700}
+  .sheet-grid{width:100%;border-collapse:collapse;font-size:13.5px}
+  .sheet-grid th,.sheet-grid td{
+    padding:9px 14px;text-align:left;border-bottom:1px solid #F8E7DC;
+    white-space:nowrap;
+  }
+  .sheet-grid th{background:#FFF9F5;color:var(--ink-soft);font-size:12.5px;font-weight:700}
+  .sheet-grid td.num{font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+  .sheet-grid tr:last-child td{border-bottom:none}
+  .sheet-grid .up{color:var(--salmon-dark);font-weight:700}
+  .sheet-note{padding:10px 16px;font-size:12.5px;color:var(--ink-soft);background:#FFF9F5;border-top:1px dashed var(--line)}
+
+  /* ---------- sections ---------- */
+  section{padding:52px 0 8px;scroll-margin-top:64px}
+  .sec-label{
+    display:inline-block;background:var(--peach);color:var(--salmon-dark);
+    font-size:12.5px;font-weight:900;letter-spacing:.12em;
+    padding:4px 12px;border-radius:999px;
+  }
+  h2{margin:14px 0 0;font-size:clamp(23px,5vw,32px);line-height:1.45;font-weight:900}
+  h3{margin:0;font-size:17.5px;font-weight:900;line-height:1.5}
+  .sec-lead{margin:14px 0 0;color:var(--ink-soft);max-width:680px}
+  .sec-lead strong{color:var(--ink)}
+
+  /* why: compare */
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+  .compare .card{border-radius:var(--radius);padding:24px 22px}
+  .compare .before{background:#FBF6F3;border:1.5px solid #EFE3DC}
+  .compare .after{background:var(--peach);border:1.5px solid var(--peach-2)}
+  .compare .tag{font-size:12.5px;font-weight:900;letter-spacing:.08em}
+  .compare .before .tag{color:var(--ink-soft)}
+  .compare .after .tag{color:var(--salmon-dark)}
+  .compare ul{margin:14px 0 0;padding:0;list-style:none}
+  .compare li{position:relative;padding-left:22px;margin-top:10px;font-size:15px;line-height:1.75}
+  .compare li::before{
+    content:"";position:absolute;left:2px;top:.62em;
+    width:8px;height:8px;border-radius:50%;
+  }
+  .compare .before li::before{background:#D8C4BA}
+  .compare .after li::before{background:var(--salmon)}
+  .quote{
+    margin:28px 0 0;background:#fff;border:1.5px dashed var(--salmon);
+    border-radius:var(--radius);padding:22px 24px;font-size:16px;
+  }
+  .quote strong{color:var(--salmon-dark)}
+
+  /* numbers */
+  .num-list{margin-top:28px;display:grid;gap:14px}
+  .num-item{
+    display:flex;gap:16px;align-items:flex-start;
+    border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;background:#fff;
+  }
+  .num-ico{
+    flex:0 0 auto;width:46px;height:46px;border-radius:14px;
+    background:var(--peach);display:flex;align-items:center;justify-content:center;
+  }
+  .num-ico svg{width:24px;height:24px;stroke:var(--salmon-deep);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .num-item p{margin:5px 0 0;color:var(--ink-soft);font-size:14.5px;line-height:1.75}
+  .num-item .tab-name{
+    display:inline-block;margin-top:8px;font-size:12.5px;font-weight:700;
+    background:var(--peach);color:var(--salmon-dark);
+    padding:2px 10px;border-radius:999px;
+  }
+  .hold-tag{
+    display:inline-block;margin-left:8px;vertical-align:2px;
+    font-size:12px;font-weight:900;color:#fff;background:var(--salmon-dark);
+    padding:2px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .briefing-box{
+    margin-top:22px;background:#FFF9F5;border:1.5px dashed var(--salmon);
+    border-radius:var(--radius);padding:22px 24px;
+  }
+  .briefing-box h3{color:var(--salmon-dark)}
+  .briefing-box p{margin:10px 0 0;color:var(--ink-soft);font-size:15px}
+  .briefing-box p strong{color:var(--ink)}
+  .template-cta{
+    margin-top:16px;background:var(--peach);border-radius:16px;
+    padding:18px 18px 16px;
+  }
+  .template-cta p{margin:0 0 12px !important;color:var(--ink) !important;font-size:14.5px !important}
+  .ai-note{
+    margin-top:14px;background:#fff;border:1.5px solid var(--line);
+    border-radius:14px;padding:14px 16px;font-size:14px;color:var(--ink-soft);
+  }
+  .ai-note strong{color:var(--salmon-dark)}
+  .save-rules{
+    margin-top:22px;background:var(--peach);border-radius:var(--radius);
+    padding:24px 24px 10px;
+  }
+  .save-rules h3{color:var(--salmon-dark)}
+  .save-rules ul{margin:12px 0 14px;padding:0;list-style:none}
+  .save-rules li{position:relative;padding-left:28px;margin-top:9px;font-size:15px}
+  .save-rules li::before{
+    content:"";position:absolute;left:0;top:.28em;width:17px;height:17px;
+    border-radius:50%;background:var(--salmon);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    background-size:11px;background-position:center;background-repeat:no-repeat;
+  }
+
+  /* steps */
+  .prep{
+    margin-top:26px;border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:22px 24px;background:#FFF9F5;
+  }
+  .prep h3{font-size:15.5px;color:var(--salmon-dark)}
+  .prep ul{margin:10px 0 0;padding:0;list-style:none}
+  .prep li{position:relative;padding-left:28px;margin-top:8px;font-size:15px}
+  .prep li::before{
+    content:"";position:absolute;left:0;top:.3em;width:17px;height:17px;border-radius:5px;
+    border:2px solid var(--salmon);background:#fff;
+  }
+  .prep .note{margin:12px 0 0;font-size:13.5px;color:var(--ink-soft)}
+  .steps{margin-top:30px;display:grid;gap:0}
+  .step{display:flex;gap:18px;position:relative;padding-bottom:30px}
+  .step:last-child{padding-bottom:4px}
+  .step::before{
+    content:"";position:absolute;left:23px;top:52px;bottom:2px;
+    border-left:2px dashed var(--peach-2);
+  }
+  .step:last-child::before{display:none}
+  .step-num{
+    flex:0 0 auto;width:48px;height:48px;border-radius:50%;
+    background:var(--salmon);color:#fff;font-weight:900;font-size:19px;
+    display:flex;align-items:center;justify-content:center;position:relative;z-index:1;
+    box-shadow:0 6px 16px rgba(242,165,130,.45);
+  }
+  .step-body{padding-top:8px;min-width:0}
+  .step-body p{margin:7px 0 0;color:var(--ink-soft);font-size:15px}
+  .step-body .warn{
+    margin-top:12px;background:var(--peach);border-radius:14px;
+    padding:13px 16px;font-size:14px;color:var(--ink);
+  }
+  .step-body .warn strong{color:var(--salmon-dark)}
+  .tab-list{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .tab-list li{background:#FFF9F5;border:1px solid #F8E7DC;border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.7;color:var(--ink-soft)}
+  .tab-list li b{display:block;color:var(--ink);font-size:14.5px}
+
+  /* fill-in */
+  .fillin{
+    margin-top:28px;background:var(--ink);color:#fff;
+    border-radius:24px;padding:28px 26px;
+  }
+  .fillin h3{color:#fff;font-size:19px}
+  .fillin p{margin:10px 0 0;color:#EAD9D2;font-size:14.5px}
+  .fillin-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+  .fillin-grid .wide{grid-column:1 / -1}
+  .fillin label{display:block;font-size:13px;font-weight:700;color:var(--salmon)}
+  .fillin label span{display:block;color:#CBB3AA;font-weight:500;font-size:12px;margin-top:2px}
+  .fillin input{
+    width:100%;margin-top:8px;padding:12px 14px;min-height:48px;
+    border-radius:12px;border:1.5px solid #5A443E;background:#4A3833;color:#fff;
+    font-size:15px;
+  }
+  .fillin input::placeholder{color:#A98D84}
+  .fillin input:focus{outline:3px solid var(--salmon);outline-offset:1px}
+  .fillin .hint{margin-top:16px;font-size:13px;color:#CBB3AA}
+
+  /* prompts */
+  .prompt-card{
+    margin-top:24px;border:1.5px solid var(--line);border-radius:24px;
+    overflow:hidden;background:#fff;
+    box-shadow:0 12px 32px rgba(200,90,54,.07);
+  }
+  .prompt-head{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    background:var(--peach);padding:18px 22px;
+  }
+  .prompt-badge{
+    flex:0 0 auto;background:var(--salmon-deep);color:#fff;
+    font-size:12.5px;font-weight:900;letter-spacing:.06em;
+    padding:5px 12px;border-radius:999px;
+  }
+  .prompt-head .titles{min-width:0;flex:1 1 200px}
+  .prompt-head h3{font-size:17px}
+  .prompt-head .when{margin:2px 0 0;font-size:13px;color:var(--ink-soft)}
+  .copy-btn{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;
+    background:var(--salmon-deep);color:#fff;border:none;
+    font-weight:700;font-size:15px;padding:12px 22px;border-radius:999px;
+    min-height:48px;transition:background .15s ease;
+  }
+  .copy-btn:hover{background:var(--salmon-dark)}
+  .copy-btn.copied{background:#3E7C4F}
+  .copy-btn svg{width:17px;height:17px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .prompt-body{padding:6px 22px 20px}
+  .prompt-text{
+    margin:14px 0 0;white-space:pre-wrap;word-break:break-word;
+    font-family:"Noto Sans JP",sans-serif;font-size:14.5px;line-height:1.9;
+    background:#FFF9F5;border:1px solid #F8E7DC;border-radius:16px;
+    padding:18px 18px;color:var(--ink);
+    max-height:340px;overflow-y:auto;
+  }
+  .prompt-text .ph{
+    background:var(--peach-2);color:var(--salmon-dark);font-weight:700;
+    border-radius:6px;padding:0 4px;
+  }
+  .prompt-foot{
+    display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+    margin-top:16px;
+  }
+  .prompt-foot .note{font-size:13px;color:var(--ink-soft);flex:1 1 220px}
+
+  /* troubleshooting */
+  .trouble{margin-top:28px;display:grid;gap:14px}
+  .trouble-item{
+    border:1.5px solid var(--line);border-radius:var(--radius);
+    padding:20px 22px;background:#fff;
+  }
+  .trouble-item h3{font-size:16px;display:flex;gap:10px;align-items:baseline}
+  .trouble-item h3 .q{
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;
+    background:var(--peach);color:var(--salmon-dark);
+    font-size:14px;font-weight:900;
+    display:inline-flex;align-items:center;justify-content:center;
+    transform:translateY(4px);
+  }
+  .trouble-item p{margin:9px 0 0 36px;color:var(--ink-soft);font-size:14.5px}
+
+  /* closing */
+  .closing{
+    margin:56px 0 64px;background:var(--peach);
+    border-radius:28px;padding:36px 28px;text-align:center;
+  }
+  .closing h2{margin-top:0}
+  .closing p{margin:16px auto 0;color:var(--ink-soft);max-width:560px}
+  .closing ol{
+    margin:24px auto 0;padding:0;list-style:none;max-width:520px;text-align:left;
+    display:grid;gap:10px;
+  }
+  .closing li{
+    background:#fff;border-radius:14px;padding:13px 18px 13px 52px;
+    position:relative;font-size:15px;font-weight:500;
+  }
+  .closing li b{
+    position:absolute;left:14px;top:50%;transform:translateY(-50%);
+    width:26px;height:26px;border-radius:50%;background:var(--salmon);
+    color:#fff;font-size:13.5px;display:flex;align-items:center;justify-content:center;
+  }
+  .closing .small{margin-top:22px;font-size:13px;color:var(--ink-soft)}
+  footer{padding:0 0 44px;text-align:center;font-size:12.5px;color:var(--ink-soft)}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);z-index:50;
+    background:var(--ink);color:#fff;font-weight:700;font-size:14.5px;
+    padding:13px 22px;border-radius:999px;opacity:0;pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease;
+    box-shadow:0 12px 30px rgba(61,44,41,.28);
+    width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.5;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:640px){
+    .compare{grid-template-columns:1fr}
+    .fillin-grid{grid-template-columns:1fr}
+    .prompt-head{padding:16px 18px}
+    .prompt-body{padding:4px 16px 18px}
+    .copy-btn{width:100%;justify-content:center}
+    .prompt-foot .copy-btn{width:100%}
+    .num-item{padding:18px}
+    .trouble-item p{margin-left:0}
+    section{padding-top:44px}
+    .hero{padding-top:40px}
+    .sheet-grid th,.sheet-grid td{padding:8px 8px;font-size:12px}
+    .sheet-grid th:nth-child(3),.sheet-grid td:nth-child(3){display:none}
+    .nav-inner{overflow-x:visible;flex-wrap:wrap;justify-content:center}
+    .nav a{font-size:11.5px;padding:8px 7px}
+    .badge{font-size:11.5px;letter-spacing:0;padding:7px 12px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *{transition:none !important}
+  }
+  @media print{
+    .nav,.hero-actions,.copy-btn,.toast{display:none !important}
+    .prompt-text{max-height:none;overflow:visible}
+    section{padding-top:28px}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="ページ内メニュー">
+  <div class="nav-inner">
+    <a href="#why">なぜ毎日？</a>
+    <a href="#numbers">取っている数字</a>
+    <a href="#setup">手順</a>
+    <a href="#prompts" class="cta">プロンプト集</a>
+    <a href="#trouble">つまずき</a>
+    <a href="#extra">番外編</a>
+    <a href="#extra2">番外編2</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="badge"><span class="dot"></span>アーカイブなし・リアルタイム参加者限定の資料です</span>
+    <h1>月報の材料を、<br /><span class="hl">毎日自動で貯める</span></h1>
+    <p class="lead">
+      月報がしんどいのは、月末にまとめて終わらせようとするから。
+      この資料では、<strong>ミューズAIに毎日の数字を自動で記録させる仕組み</strong>を、
+      その場でコピペしてセットアップできる形にまとめました。
+    </p>
+    <p class="hero-meta">RMC全体授業「改めて、分析について学んでみよう」配布資料</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#setup">セットアップをはじめる</a>
+      <a class="btn btn-ghost" href="#prompts">プロンプト集へ</a>
+    </div>
+
+    <div class="sheet-mock" aria-hidden="true">
+      <div class="sheet-head">
+        <span>蓄積用スプレッドシート</span>
+        <span class="tabs">
+          <span class="tab on">📸 フォロワー数</span>
+          <span class="tab">📅 日次記録</span>
+          <span class="tab">📥 月次まとめ</span>
+        </span>
+      </div>
+      <table class="sheet-grid">
+        <tr><th>日付</th><th>曜日</th><th>記載時間</th><th>フォロワー数</th><th>前日差</th></tr>
+        <tr><td class="num">◯◯◯◯/◯◯/◯◯</td><td>月</td><td class="num">09:00</td><td class="num">◯,◯◯◯人</td><td class="up">+◯人</td></tr>
+        <tr><td class="num">◯◯◯◯/◯◯/◯◯</td><td>火</td><td class="num">09:00</td><td class="num">◯,◯◯◯人</td><td class="up">+◯人</td></tr>
+        <tr><td class="num">◯◯◯◯/◯◯/◯◯</td><td>水</td><td class="num">09:00</td><td class="num">◯,◯◯◯人</td><td class="up">+◯人</td></tr>
+      </table>
+      <div class="sheet-note">1日1行ずつ、自動で貯まっていきます。月末はこのシートを見るだけ。</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 2. なぜ毎日貯めるのか -->
+  <section id="why">
+    <span class="sec-label">01｜なぜ毎日貯めるのか</span>
+    <h2>月報がしんどいのは、<br />月末にまとめて終わらせようとするから</h2>
+    <p class="sec-lead">
+      月末の1日、長くても2〜3日で一気に終わらせようとする。
+      だから「月報を書くぞ」と意気込んで、丸1日かかってしまう。
+      <strong>私も、もともとはそうでした。</strong>
+    </p>
+
+    <div class="compare">
+      <div class="card before">
+        <span class="tag">今まで｜月末にまとめる</span>
+        <ul>
+          <li>いろんなサイトを見に行って、数字を集め直す</li>
+          <li>思い出しながら書くので、分析が浅くなる</li>
+          <li>「月報を書く日」を作らないと進まない</li>
+        </ul>
+      </div>
+      <div class="card after">
+        <span class="tag">これから｜毎日貯める</span>
+        <ul>
+          <li>蓄積用スプレッドシートひとつに、毎日自動で記録</li>
+          <li>月末はシートを見るだけで、月報の「数字」が書ける</li>
+          <li>日々の推移が見えるので、深い分析もできる</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="quote">
+      大事なのは、<strong>蓄積用のスプレッドシートをひとつにまとめておくこと</strong>。
+      それを見るだけで終了、という状態を先に作ってしまいます。
+      その状態を作るためのプロンプトと手順が、この資料です。
+    </p>
+  </section>
+
+  <!-- 3. しほが毎朝取っている数字 -->
+  <section id="numbers">
+    <span class="sec-label">02｜しほが毎朝取っている数字</span>
+    <h2>モーニングブリーフィングで<br />毎日記録しているもの</h2>
+    <p class="sec-lead">
+      私が毎朝ミューズAIに取らせている数字は、この5つです。
+      ただし広告の数字は、Instagramの規約に反する可能性があるので、私は一旦ストップしています。
+      全部を真似しなくて大丈夫。まずは<strong>フォロワー数だけ</strong>でも、月報はぐっと楽になります。
+    </p>
+
+    <div class="num-list">
+      <div class="num-item">
+        <div class="num-ico"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <div>
+          <h3>フォロワー数（前日差）</h3>
+          <p>現在のフォロワー数を記録して、前日から何人増えたかを出します。増えた日・減った日と、その日の投稿と並べて見られるのがポイントです。</p>
+          <span class="tab-name">スプレッドシートの『📸 フォロワー数』タブ</span>
+        </div>
+      </div>
+
+      <div class="num-item">
+        <div class="num-ico"><svg viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></div>
+        <div>
+          <h3>広告の数字<span class="hold-tag">現在ストップ中</span></h3>
+          <p>Instagramの規約に反する可能性があるので、<strong>私は一旦ストップしています</strong>。そのため、下のプロンプト1でも広告の数字はデフォルトでは取りません。以前はプロフィール訪問・フォロー数・消化金額を累計で記録していましたが、今は保留としてください。</p>
+          <span class="tab-name">広告費はスプレッドシートの『📥 月次まとめ』タブに月合計だけ記録します</span>
+        </div>
+      </div>
+
+      <div class="num-item">
+        <div class="num-ico"><svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+        <div>
+          <h3>LINE友だち数・ブロック数</h3>
+          <p>公式LINEの友だち数とブロック数を記録します。配信した日の前後でどう動いたかが見えるようになります。</p>
+          <span class="tab-name">スプレッドシートの『📅 日次記録』タブ</span>
+        </div>
+      </div>
+
+      <div class="num-item">
+        <div class="num-ico"><svg viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+        <div>
+          <h3>昨日の売上（注文件数・合計）</h3>
+          <p>前日の注文件数と売上合計を1行で記録します。販売会の日・配信の日と並べると、数字の動きの理由が読みやすくなります。</p>
+          <span class="tab-name">スプレッドシートの『📅 日次記録』タブ</span>
+        </div>
+      </div>
+
+      <div class="num-item">
+        <div class="num-ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg></div>
+        <div>
+          <h3>投稿の本数（リール・フィード・ストーリーズ）</h3>
+          <p>その日に出した投稿の本数を種類ごとに記録します。「やったこと」と「数字」をつなげる材料になります。</p>
+          <span class="tab-name">スプレッドシートの『📅 日次記録』タブ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="briefing-box">
+      <h3>モーニングブリーフィングは、定期タスクに登録しています</h3>
+      <p>
+        毎朝わざわざミューズAIを開いて、文章を送る必要はありません。
+        <strong>定期タスクに登録しておけば、時間になったらミューズAIが自動で実行してくれます。</strong>
+      </p>
+      <p>
+        たとえば「1日1回、朝9時にこの情報を取りに行って、まとめて送信して」と登録しておくと、
+        毎朝その時間に数字を取りに行き、記録して、報告まで送ってくれます。
+        つまり、<strong>毎日プロンプトを送らなくて大丈夫</strong>です。最初に1回セットアップするだけです。
+      </p>
+    </div>
+
+    <div class="save-rules">
+      <h3>保存のルール</h3>
+      <ul>
+        <li>項目ごとにスプレッドシートのタブを分けて、<strong>1日1行</strong>だけ記録する</li>
+        <li>同じ日に重複した行を作らない</li>
+        <li>取得できない日は空欄のままでよい</li>
+        <li>数字は<strong>推測で埋めない</strong>。取れなかったら「確認できなかった」と報告する</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. セットアップ手順 -->
+  <section id="setup">
+    <span class="sec-label">03｜セットアップ手順</span>
+    <h2>進め方は、4ステップ</h2>
+
+    <div class="prep">
+      <h3>事前に用意するもの</h3>
+      <ul>
+        <li>ミューズAIにInstagramアカウントを連携しておく</li>
+        <li>記録先のスプレッドシート（新しく自分で作るか、私が配布するスプレッドシートをコピーして自分用に使ってください。コピー用リンクはステップ1にあります）</li>
+      </ul>
+      <p class="note">この2つがあれば、下のプロンプトを送るだけで始められます。</p>
+      <div class="ai-note">
+        <strong>使用するAIについて：</strong>おすすめはミューズAIで、私もミューズAIでやっています。
+        それ以外のAIでもできるとは思いますが、どこまでできてどこまでできないかの実験はしていないので、
+        各々使いやすいAIにするか、1回試してみるか判断してください。
+        私はミューズAIを使っているので、ミューズAIであれば問題なく動くはずです。
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h3>蓄積用スプレッドシートを用意する</h3>
+          <p>数字を貯める場所をひとつ決めます。新しく自分で作るか、私が配布するスプレッドシートをコピーして自分用に使ってください。テンプレートは、私の経営ダッシュボードの項目から抜粋して作ったもので、コピーすれば、スプレッドシートに下のタブと見出し行が最初から用意されています。スプレッドシートに新しいタブは作らず、この既存のタブに記録していきます。</p>
+          <ul class="tab-list">
+            <li><b>📖 説明</b>使い方と、記録のルール</li>
+            <li><b>📸 フォロワー数</b>日付・曜日・記載時間・フォロワー数・前日差</li>
+            <li><b>📅 日次記録</b>日付・曜日・注文件数・売上合計・リール本数・フィード本数・ストーリーズ本数・LINE友だち数・LINEブロック数</li>
+            <li><b>🎬 リール24hインサイト</b>投稿から24時間後のリールの数字</li>
+            <li><b>✨ ストーリーズ24hインサイト</b>投稿から24時間後のストーリーズの数字</li>
+            <li><b>📥 月次まとめ</b>年月・売上高・売上目標・達成率・総注文数・リピート注文数・リピート率・客単価・広告費合計</li>
+          </ul>
+          <div class="template-cta">
+            <p>コピーしたら、自分のシートのリンクを控えておいてください。あとでプロンプトの入力欄に貼ります。</p>
+            <a class="btn btn-primary" href="https://docs.google.com/spreadsheets/d/1EWdeHqib0JC9sLMlfhW4PjD30biZq1DRql7SXERzIkE/copy" target="_blank" rel="noopener">テンプレートをコピーする</a>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h3>毎日AIにデータを取らせる</h3>
+          <p>プロンプト1をミューズAIに送って、毎朝の定期タスクにします。定期タスクにしておけば、毎日ミューズAIを開いてプロンプトを送らなくても、時間になったら自動で実行してくれます。まずその場で1回試し実行して、シートに今日の行が入るか確認してください。</p>
+          <p class="warn"><strong>ここは大事な注意点です。</strong>Instagramの利用規約に反しない範囲で、<strong>公式連携で取れるものだけ</strong>を取らせてください。ブラウザを自動操作して取りに行く方法は使いません。公式連携で取得できない数字は、手入力で記録する形にします。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h3>月末にそのデータを見る</h3>
+          <p>1ヶ月分の行が貯まったシートを開くだけ。いろんなサイトを見に行かなくても、数字の推移が一目で分かります。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h3>月報を作る</h3>
+          <p>プロンプト2は、今日の私の授業をもとに月報の下書きを作ってくれるものです。項目は、①やったこと（行動ベース）②数字 ③気づき ④来月やること、の4つ。ただし<strong>AIに頼むのは「②数字」だけ</strong>です。①やったこと（行動ベース）・③気づき・④来月やることは、AIに埋めさせず、自分で入力してください。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. プロンプト集 -->
+  <section id="prompts">
+    <span class="sec-label">04｜プロンプト集</span>
+    <h2>コピーして、そのまま送るだけ</h2>
+    <p class="sec-lead">
+      書き換えるのは <strong>《毎朝◯時》</strong> <strong>《Instagramアカウント名》</strong> <strong>《スプレッドシートのリンク》</strong> の3か所だけ。
+      スプレッドシートは名前ではなく、テンプレートをコピーした<strong>自分のシートのリンク</strong>を貼ってください。
+      下の欄に入力しておくと、プロンプトの中身が自動で置き換わります。入力しなくても、そのままコピーして送る前に書き換えれば大丈夫です。
+    </p>
+
+    <div class="fillin">
+      <h3>先に、自分の情報を入れておく（任意）</h3>
+      <p>入力すると、下のプロンプト3つすべてに反映されます。このページの外には送信されません。</p>
+      <div class="fillin-grid">
+        <div>
+          <label for="in-time">《毎朝◯時》<span>例：9時</span></label>
+          <input id="in-time" type="text" placeholder="9時" autocomplete="off" />
+        </div>
+        <div>
+          <label for="in-account">《Instagramアカウント名》<span>例：@your_account</span></label>
+          <input id="in-account" type="text" placeholder="@your_account" autocomplete="off" />
+        </div>
+        <div class="wide">
+          <label for="in-sheet">《スプレッドシートのリンク》<span>テンプレートをコピーした、自分のシートのURLを貼ってください</span></label>
+          <input id="in-sheet" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off" />
+        </div>
+      </div>
+      <p class="hint">まだテンプレートをコピーしていない人は、<a href="https://docs.google.com/spreadsheets/d/1EWdeHqib0JC9sLMlfhW4PjD30biZq1DRql7SXERzIkE/copy" target="_blank" rel="noopener" style="color:var(--salmon)">こちらからコピー</a>して、自分のシートのリンクを貼ってください。空欄のままコピーした場合は、送る前に《　》の部分を自分の情報に書き換えてください。</p>
+    </div>
+
+    <!-- Prompt 1 -->
+    <article class="prompt-card">
+      <div class="prompt-head">
+        <span class="prompt-badge">プロンプト 1</span>
+        <div class="titles">
+          <h3>メイン｜毎日の自動記録をセットアップする</h3>
+          <p class="when">最初にこれを送ります。テンプレートをコピーしておけばスプレッドシートのタブは用意済みなので、あとはこのプロンプトを送るだけです。その場で試し実行までしてくれます。</p>
+        </div>
+        <button class="copy-btn" type="button" data-copy="prompt-1">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>コピーする</span>
+        </button>
+      </div>
+      <div class="prompt-body">
+        <pre class="prompt-text" id="prompt-1">月報を作るために、毎日の数字を蓄積する仕組みを作ってください。記録先のスプレッドシートは《スプレッドシートのリンク》です。テンプレートをコピーしたシートなので、スプレッドシートの『📸 フォロワー数』タブや『📅 日次記録』タブなどのタブと見出し行は用意されています。スプレッドシートに新しいタブは作らず、既存のタブに記録してください。
+
+毎朝《毎朝◯時》に定期タスクとして実行し、結果を短く報告してください。私が毎日プロンプトを送らなくても、時間になったら自動で実行してください。
+
+1. フォロワー数: Instagram《Instagramアカウント名》の現在のフォロワー数を公式連携で確認して、上のスプレッドシートの『📸 フォロワー数』タブに記録してください。列は A日付（YYYY/MM/DD）・B曜日・C記載時間（HH:MM）・Dフォロワー数・E前日差 です。前日の記録があれば前日差も入れてください。今日の行が既にあれば重複して作らないでください。記録したら読み戻して確認し、前日と比べて「前日+◯人」と報告してください。
+
+2. 昨日の売上と投稿: 昨日の注文件数と売上合計、昨日の投稿（リール・フィード・ストーリーズ）の本数、LINE友だち数とLINEブロック数をスプレッドシートの『📅 日次記録』タブに1行記録してください。列は A日付・B曜日・C注文件数・D売上合計・Eリール本数・Fフィード本数・Gストーリーズ本数・H LINE友だち数・I LINEブロック数 です。取得できない項目は空欄で構いません。
+
+3. 広告の数字は取りません: Instagramの規約に反する可能性があるため、広告の数字は一旦ストップしています。今は記録しないでください。
+
+4. ルール: 数字は推測で埋めない。取得できなかった日は記録せず「確認できなかった」とだけ報告する。ログイン画面が出たら、ログインは試みない。記録以外の投稿・送信・変更はしない。報告は短く、結論から。該当がない項目は省く。
+
+月末にこのシートを見れば、月報の「数字」がそのまま書ける状態にしたいです。まず今すぐ1回試し実行して、シートに今日の行が入るか確認してください。</pre>
+        <div class="prompt-foot">
+          <span class="note">送ったら、シートに今日の行が入っているか目で確認してください。列や報告の形が違ったら、その場で直してもらえます。広告の数字は保留のため、このプロンプトではデフォルトで取りません。</span>
+          <button class="copy-btn" type="button" data-copy="prompt-1">
+            <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span>コピーする</span>
+          </button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Prompt 2 -->
+    <article class="prompt-card">
+      <div class="prompt-head">
+        <span class="prompt-badge">プロンプト 2</span>
+        <div class="titles">
+          <h3>月末｜月報の下書きを作る</h3>
+          <p class="when">今日の私の授業をもとに、月報の下書きを作ってくれるプロンプトです。月末に送ります。</p>
+        </div>
+        <button class="copy-btn" type="button" data-copy="prompt-2">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>コピーする</span>
+        </button>
+      </div>
+      <div class="prompt-body">
+        <pre class="prompt-text" id="prompt-2">スプレッドシート《スプレッドシートのリンク》の今月分の記録を見て、今日の私の授業をもとに、月報の下書きを作ってください。
+
+項目は4つです。
+①やったこと（行動ベース）
+②数字
+③気づき
+④来月やること
+
+【大事なルール】
+あなたが埋めるのは「②数字」だけです。
+①やったこと（行動ベース）、③気づき、④来月やることは空欄のままにして、私が自分で入力します。推測や提案で埋めないでください。
+
+②数字は、記録にあるものだけを使って、前月比で書いてください。記録にない数字は推測で埋めないでください。広告の数字は現在ストップ中なので、記録がなければ書かないでください。
+
+出力はこの形にしてください。
+①やったこと（行動ベース）
+（ここは私が書くので空欄）
+
+②数字
+（記録から前月比で）
+
+③気づき
+（ここは私が書くので空欄）
+
+④来月やること
+（ここは私が書くので空欄）</pre>
+        <div class="prompt-foot">
+          <span class="note"><strong>ルール：AIに頼むのは「②数字」だけです。</strong>①やったこと（行動ベース）・③気づき・④来月やることは、AIが埋めないようにしてあります。空欄のまま出てくるので、そこは自分で入力してください。そこが月報の核です。</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- Prompt 3 -->
+    <article class="prompt-card">
+      <div class="prompt-head">
+        <span class="prompt-badge">プロンプト 3</span>
+        <div class="titles">
+          <h3>困ったとき｜数字が取れなかった日の確認</h3>
+          <p class="when">報告に「確認できなかった」と出た日に送ります。</p>
+        </div>
+        <button class="copy-btn" type="button" data-copy="prompt-3">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>コピーする</span>
+        </button>
+      </div>
+      <div class="prompt-body">
+        <pre class="prompt-text" id="prompt-3">今日の記録で取得できなかった項目と、その理由を教えてください。手入力が必要な数字があれば、聞いてください。</pre>
+        <div class="prompt-foot">
+          <span class="note">取れなかった理由が分かれば、手入力で補うか、その日は空欄のままにするかを決められます。</span>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 6. つまずきポイント -->
+  <section id="trouble">
+    <span class="sec-label">05｜つまずきポイント</span>
+    <h2>先に知っておくと、止まらないこと</h2>
+
+    <div class="trouble">
+      <div class="trouble-item">
+        <h3><span class="q">1</span>広告の数字は、現在ストップ中です</h3>
+        <p>Instagramの規約に反する可能性があるので、私は一旦ストップしています。プロンプト1でも、広告の数字はデフォルトでは取りません。再開する場合は、公式連携で取れる範囲かどうかを先に確認してください。</p>
+      </div>
+      <div class="trouble-item">
+        <h3><span class="q">2</span>取得できない日は、空欄でよい</h3>
+        <p>空欄の日があっても、前後の行で増減は分かります。大事なのは推測で埋めないこと。埋めた数字は、あとで分析の邪魔になります。</p>
+      </div>
+      <div class="trouble-item">
+        <h3><span class="q">3</span>最初の1回は、試し実行で確認する</h3>
+        <p>定期タスクにする前に「今すぐ1回やってみて」と試すと、シートの列や報告の形が合っているか確認できます。プロンプト1には、その試し実行まで入れてあります。</p>
+      </div>
+      <div class="trouble-item">
+        <h3><span class="q">4</span>定期タスクの実行時に、承認カードが出る場合がある</h3>
+        <p>その場合は、その場で承認を押す流れになります。毎朝の時刻は、自分がスマホを見られる時間にしておくと止まりにくいです。</p>
+      </div>
+      <div class="trouble-item">
+        <h3><span class="q">5</span>ログイン画面が出たら、ログインを試みない</h3>
+        <p>AIにログインを試みさせないでください。公式連携で取れる範囲だけを取らせて、取れない数字は手入力で記録する形にします。利用規約に反しない範囲で使うことが前提です。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. 番外編 -->
+  <section id="extra">
+    <span class="sec-label">番外編</span>
+    <h2>定期タスクは、<br />Googleカレンダーにも登録しておく</h2>
+    <p class="sec-lead">
+      定期タスクに登録するのは、<strong>絶対に忘れたくないもの</strong>です。
+      だからこそ、数が増えてくると自分の中でも管理できなくなって、抜けが出てしまいます。
+    </p>
+    <p class="sec-lead">
+      そこで、定期タスクに登録したものや、未来にAIが作業を行う予定があるものは、
+      <strong>Googleカレンダーにも予定として登録しておく</strong>のがおすすめです。私もそうしています。
+    </p>
+
+    <div class="save-rules">
+      <h3>カレンダーに入れておく理由</h3>
+      <ul>
+        <li>カレンダーを見れば「あ、こういう作業をしてるんだな」と分かる</li>
+        <li>作業が終わる頃に、<strong>人間が確認しに行く</strong>行動が取れる</li>
+        <li>定期タスクがちゃんと実行できているかは、<strong>人間が確認しないといけない</strong></li>
+        <li>登録した定期タスクが増えても、抜けに気づける</li>
+      </ul>
+    </div>
+
+    <p class="sec-lead">
+      下のプロンプトを一度送っておけば、これから定期タスクを登録するときに、
+      カレンダーへの登録も合わせてやってもらえます。
+    </p>
+
+    <article class="prompt-card">
+      <div class="prompt-head">
+        <span class="prompt-badge">番外編プロンプト</span>
+        <div class="titles">
+          <h3>定期タスクを登録するときの約束ごと</h3>
+          <p class="when">最初に一度送っておくプロンプトです。書き換えは不要です。</p>
+        </div>
+        <button class="copy-btn" type="button" data-copy="prompt-extra">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>コピーする</span>
+        </button>
+      </div>
+      <div class="prompt-body">
+        <pre class="prompt-text" id="prompt-extra">これから定期タスクを登録するとき、未来にあなたが作業を行う予定を作るときは、Googleカレンダーにも予定として登録してください。
+・タイトルは『【AI定期タスク】◯◯』の形にしてください
+・繰り返しの定期タスクは、カレンダー側も繰り返し予定にしてください
+・予定のメモに、何をするタスクか、終わったら私が何を確認すればいいかを書いてください
+・定期タスクを変更・停止したときは、カレンダーの予定も合わせて直してください
+定期タスクは忘れてはいけないものなので、実行できているか私が確認できるようにしておきたいです。</pre>
+        <div class="prompt-foot">
+          <span class="note">すでに登録している定期タスクがある人は、「今登録している定期タスクも、まとめてカレンダーに入れてください」と続けて頼むと、一覧で見えるようになります。</span>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 8. 番外編その2 -->
+  <section id="extra2">
+    <span class="sec-label">番外編その2</span>
+    <h2>メルマガと公式LINEの配信も、<br />24時間後のデータを蓄積しています</h2>
+    <p class="sec-lead">
+      私はメルマガと公式LINEの配信について、配信から24時間後のデータ（開封数・開封率・クリックなど）も蓄積しています。
+    </p>
+    <p class="sec-lead">
+      配信直後ではなく<strong>24時間後に見る</strong>ことで、配信ごとの反応を同じ条件で比べられます。
+      月報の「やったこと」と数字をつなげる材料になります。
+    </p>
+    <p class="sec-lead">
+      配布テンプレートのスプレッドシートはそのままで大丈夫です。
+      下のプロンプトを送ると、記録用の「配信24h」タブを作って、1配信1行で記録する形にしてくれます。
+    </p>
+
+    <article class="prompt-card">
+      <div class="prompt-head">
+        <span class="prompt-badge">番外編その2プロンプト</span>
+        <div class="titles">
+          <h3>配信から24時間後のデータを記録する</h3>
+          <p class="when">メルマガ・公式LINEを配信するたびに、24時間後の記録を仕組みにするプロンプトです。</p>
+        </div>
+        <button class="copy-btn" type="button" data-copy="prompt-extra2">
+          <svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span>コピーする</span>
+        </button>
+      </div>
+      <div class="prompt-body">
+        <pre class="prompt-text" id="prompt-extra2">メルマガと公式LINEを配信したら、配信から24時間後に、その配信のデータを記録する仕組みを作ってください。
+・記録するもの: 配信日時、件名・配信タイトル、送信数、開封数、開封率、クリック数（取得できるものだけで構いません）
+・記録先はスプレッドシート《スプレッドシートのリンク》に「配信24h」というタブを作って、1配信1行で記録してください
+・数字は推測で埋めないでください。取得できなかった項目は空欄にして、「確認できなかった」と報告してください
+・ログイン画面が出たら、ログインは試みないでください
+・記録が終わったら、短く報告してください</pre>
+        <div class="prompt-foot">
+          <span class="note">上の入力欄に自分のスプレッドシートのリンクを入れておくと、プロンプトの中身も自動で置き換わります。取得できる数字だけで構いません。取れない項目は空欄のままにしてください。</span>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- closing -->
+  <div class="closing">
+    <h2>今日やることは、3つだけ</h2>
+    <p>完璧な仕組みを作ろうとしなくて大丈夫です。まず1行、今日の数字がシートに入るところまで進めてください。</p>
+    <ol>
+      <li><b>1</b>記録先のスプレッドシートを用意する（新しく自分で作るか、私が配布するテンプレートをコピーして自分用に使う）</li>
+      <li><b>2</b>プロンプト1をコピーして、ミューズAIに送る</li>
+      <li><b>3</b>シートに今日の行が入ったか確認する</li>
+    </ol>
+    <p class="small">明日の朝、最初の報告が届いたらセットアップ完了です。<br />この資料はアーカイブなし・リアルタイム参加者限定です。共有はお控えください。</p>
+  </div>
+
+</main>
+
+<footer>
+  RMC全体授業「改めて、分析について学んでみよう」配布資料
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var placeholders = [
+    { input: 'in-time',    token: '《毎朝◯時》' },
+    { input: 'in-account', token: '《Instagramアカウント名》' },
+    { input: 'in-sheet',   token: '《スプレッドシートのリンク》' }
+  ];
+  var promptIds = ['prompt-1','prompt-2','prompt-3','prompt-extra','prompt-extra2'];
+  var originals = {};
+  promptIds.forEach(function(id){
+    originals[id] = document.getElementById(id).textContent;
+  });
+
+  function currentText(id){
+    var text = originals[id];
+    placeholders.forEach(function(p){
+      var v = document.getElementById(p.input).value.trim();
+      if (v) text = text.split(p.token).join(v);
+    });
+    return text;
+  }
+
+  function render(){
+    promptIds.forEach(function(id){
+      var el = document.getElementById(id);
+      var text = currentText(id);
+      // Highlight remaining placeholders without injecting raw HTML from input.
+      el.textContent = '';
+      var parts = text.split(/(《[^》]*》)/g);
+      parts.forEach(function(part){
+        if (/^《[^》]*》$/.test(part)) {
+          var s = document.createElement('span');
+          s.className = 'ph';
+          s.textContent = part;
+          el.appendChild(s);
+        } else {
+          el.appendChild(document.createTextNode(part));
+        }
+      });
+    });
+  }
+
+  placeholders.forEach(function(p){
+    document.getElementById(p.input).addEventListener('input', render);
+  });
+  render();
+
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2600);
+  }
+
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var text = currentText(btn.getAttribute('data-copy'));
+      var label = btn.querySelector('span');
+      function done(ok){
+        if (ok) {
+          btn.classList.add('copied');
+          if (label) label.textContent = 'コピーしました';
+          showToast('コピーしました。ミューズAIに貼り付けて送ってください');
+          setTimeout(function(){
+            btn.classList.remove('copied');
+            if (label) label.textContent = 'コピーする';
+          }, 2600);
+        } else {
+          showToast('コピーできませんでした。プロンプトを長押しして選択してください');
+        }
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){
+          done(fallbackCopy(text));
+        });
+      } else {
+        done(fallbackCopy(text));
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
